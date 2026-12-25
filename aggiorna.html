@@ -5,7 +5,7 @@
 <script>
 // Clears the old copy of the app on this device. Recipes, log and sign-in are kept.
 (async () => {
-  const F = ["app.css", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg", "index.html", "js/app.js", "js/art.js", "js/config.js", "js/core.js", "js/i18n.js", "js/privacy.js", "js/recipes.js", "js/steps.js", "js/store.js", "js/tips.js", "js/version.js", "js/why.js", "manifest.webmanifest", "privacy.html", "vendor/figtree.woff2", "vendor/supabase.js"], m = document.getElementById('m');
+  const F = ["app.css", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg", "index.html", "js/app.js", "js/art.js", "js/batch.js", "js/config.js", "js/core.js", "js/i18n.js", "js/privacy.js", "js/recipes.js", "js/steps.js", "js/store.js", "js/tips.js", "js/version.js", "js/why.js", "manifest.webmanifest", "privacy.html", "vendor/figtree.woff2", "vendor/supabase.js"], m = document.getElementById('m');
   try {
     if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope.includes('/melbread/')) await r.unregister();
     if (self.caches) for (const k of await caches.keys()) if (k.startsWith('mb-')) await caches.delete(k);

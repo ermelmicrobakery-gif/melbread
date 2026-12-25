@@ -53,3 +53,12 @@ test('dough temperature changes the rise, and gives the plain estimate when it e
 test('water plan: book example, limits and learning the mixer', () => {
   const p = C.waterPlan(25, 22, 21, 10); assert.equal(p.raw, 22); near(p.dough, 25, .001); const h = C.waterPlan(27, 12, 12, 0); assert.equal(h.use, 40); near(h.dough, 64 / 3, .001); near(C.rubFrom(27, 22, 21, 22), 16, .001);
 });
+
+test('production: orders plus extras, minus stock, and the plan fits together', async () => {
+  const B = await import('../js/batch.js'), M = { a: { rec: 'land', g: 850, name: 'Land' }, b: { rec: 'rug', g: 800, name: 'Rug' }, c: { rec: 'emmer', g: 850, name: 'Emmer' } }, day = { date: '2027-01-02', events: [{ name: 'D', time: '10:30-15:30 · Bestillinger til 1/1 10:00' }], list: [{ ref: 'a', need: 14, orders: 10, make: 12 }, { ref: 'b', need: 6, orders: 6, make: 6 }] };
+  const L = B.pieces(day, M, { a: 5, c: 4 }); assert.deepEqual(L.map(x => [x.ref, x.orders, x.desk, x.stock, x.extra, x.total]), [['a', 10, 4, 2, 5, 17], ['b', 6, 0, 0, 0, 6], ['c', 0, 0, 0, 4, 4]]);
+  const b = B.batch(L, M, R, 'licoli', 'fresh'); near(b.kg, (17 * 850 + 6 * 800 + 4 * 850) / 1000, .01); near(b.sum.starter, b.items.reduce((s, x) => s + x.d.F * .2, 0), .1); assert.equal(b.pcs, 27);
+  assert.equal(B.opens(day).getHours(), 10); assert.equal(B.opens({ date: '2027-01-02', events: [{ time: '18 30 19' }] }).getMinutes(), 30); assert.equal(B.opens({ date: '2027-01-02', events: [] }).getHours(), 10);
+  const end = +B.opens(day) - 36e5, s = B.schedule(b.items, end, { t: 20, cold: true, cap: 12, peakH: 12 }); assert.equal(s.loads, 3); const cold = s.rows.filter(r => r.id === 'cold'); cold.forEach(r => assert.ok(r.h >= 14 - .01 && r.h <= 24.01, r.h)); assert.ok(s.feed < s.start); assert.ok(s.rows.every(r => r.at + r.h * 36e5 <= end + 6e5)); assert.equal(s.rows.at(-1).id, 'cool');
+  assert.equal(B.batch(L.map(x => ({ ...x, done: true })), M, R, 'licoli', 'fresh').items.length, 0);
+});
