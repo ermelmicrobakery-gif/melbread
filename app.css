@@ -72,3 +72,4 @@ input[type=color]{padding:4px;height:46px;cursor:pointer}
 .times{grid-template-columns:1fr 1fr}.times b{display:block;font:750 21px/1.25 var(--head)}
 .panel .stepper button,.panel .cols button,.panel .foot button:not(.main):not(.quiet):not(.danger){background:var(--bg)}
 .heat{background:var(--soft);border-radius:14px;padding:8px 14px 12px;margin-top:12px}.heat>b{display:block;margin:12px 0 6px}.heatn{font-size:17px}.heatn b{font-size:28px;font-weight:800}.heat .stepper button,.heat .cols button{background:var(--bg)}
+.sth{scroll-margin-top:16px}

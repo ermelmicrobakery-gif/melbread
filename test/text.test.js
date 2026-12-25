@@ -19,3 +19,4 @@ test('recipes from scratch have complete steps for their shape', async () => {
   }
 });
 test('version numbers match', () => { const v = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8').match(/'mb-(\d+)'/)[1]; assert.match(fs.readFileSync(new URL('../js/version.js', import.meta.url), 'utf8'), new RegExp('VERSION = ' + v + ';')) });
+test('update page and offline list name every app file', () => { const js = fs.readdirSync(new URL('../js/', import.meta.url)).filter(f => f !== 'book.js'), up = fs.readFileSync(new URL('../aggiorna.html', import.meta.url), 'utf8'), sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8'); js.forEach(f => { assert.ok(up.includes('js/' + f), f); assert.ok(sw.includes(`'${f.replace('.js', '')}'`), f) }) });

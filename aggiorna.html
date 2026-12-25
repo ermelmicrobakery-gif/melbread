@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>Aggiorna Melbread</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;font:18px/1.5 system-ui,sans-serif;background:#1746c7;color:#fff;padding:24px}img{width:110px;border-radius:26px;margin:auto}a{color:#ffc93c}</style></head>
+<body><img src="icons/icon-192.png" alt=""><h1>Melbread</h1><p id="m">Scarico la versione nuova…</p>
+<script>
+// Clears the old copy of the app on this device. Recipes, log and sign-in are kept.
+(async () => {
+  const F = ["app.css", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon.svg", "index.html", "js/app.js", "js/art.js", "js/config.js", "js/core.js", "js/i18n.js", "js/privacy.js", "js/recipes.js", "js/steps.js", "js/store.js", "js/tips.js", "js/version.js", "js/why.js", "manifest.webmanifest", "privacy.html", "vendor/figtree.woff2", "vendor/supabase.js"], m = document.getElementById('m');
+  try {
+    if ('serviceWorker' in navigator) for (const r of await navigator.serviceWorker.getRegistrations()) if (r.scope.includes('/melbread/')) await r.unregister();
+    if (self.caches) for (const k of await caches.keys()) if (k.startsWith('mb-')) await caches.delete(k);
+    await Promise.all(F.map(f => fetch(f, { cache: 'reload' }).then(r => { if (!r.ok) throw 0 }))); await fetch('./', { cache: 'reload' });
+    m.textContent = 'Fatto, apro l’app.'; location.replace('./?v=' + Date.now());
+  } catch (e) { m.innerHTML = 'Non riesco a scaricarla. Controlla la rete e <a href="aggiorna.html">riprova</a>.' }
+})();
+</script></body></html>
