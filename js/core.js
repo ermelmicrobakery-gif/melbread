@@ -45,26 +45,27 @@ export const shapeOf = r => r.shape || (r.kind !== 'biga' ? 'loaf' : r.tray ? 't
 export const BIGA_W = 45, BIGA_Y = 1;
 export const mixSum = m => Object.values(m).reduce((a, b) => a + n(b), 0);
 // Percentages on the flour in the bowl, starter counted apart, the way a baker writes them.
-const partsPct = r => 100 + r.water + r.extra / 2 + r.salt + r.oil + r.honey + r.inc + (r.kind === 'biga' ? r.biga * BIGA_Y / 100 : r.mad + r.yeast);
+const partsPct = (r, y = 1) => 100 + r.water + r.extra / 2 + r.salt + r.oil + r.honey + r.inc + (r.kind === 'biga' ? r.biga * BIGA_Y / 100 * y : r.mad + r.yeast * y);
 export const trayGrams = (a, b, round) => round ? Math.PI * a * a / 4 / 2 : a * b / 2;
 
 // mode: pieces {pcs, g} · flour {flour} · starter {st} (ripe starter or ripe biga) · tray {w, l, round, trays}
-export function flourFor(r, mode, v, type = 'licoli') {
+export function flourFor(r, mode, v, type = 'licoli', yeast = 'fresh') {
+  const y = YEAST[yeast] ?? 1;
   if (mode === 'flour') return n(v.flour);
-  if (mode === 'starter') return r.kind === 'biga' ? (r.biga ? n(v.st) / (1 + BIGA_W / 100 + BIGA_Y / 100) / r.biga * 100 : 0) : (r.mad ? convert(n(v.st), type, 'licoli').g / r.mad * 100 : 0);
+  if (mode === 'starter') return r.kind === 'biga' ? (r.biga ? n(v.st) / (1 + BIGA_W / 100 + BIGA_Y / 100 * y) / r.biga * 100 : 0) : (r.mad ? convert(n(v.st), type, 'licoli').g / r.mad * 100 : 0);
   const g = mode === 'tray' ? trayGrams(n(v.w), n(v.round ? v.w : v.l), v.round) * n(v.trays) : n(v.pcs) * n(v.g);
-  return g / partsPct(r) * 100;
+  return g / partsPct(r, y) * 100;
 }
 // Turns a recipe and an amount of flour into grams.
-export function dough(r, F, type = 'licoli') {
-  const p = x => F * x / 100, S = mixSum(r.mix) || 100, mix = Object.entries(r.mix).filter(([, v]) => n(v) > 0).map(([k, v]) => ({ k, p: n(v) / S * 100 })), out = { F, pre: null, rows: [], extra: p(r.extra) };
+export function dough(r, F, type = 'licoli', yk = 'fresh') {
+  const y = YEAST[yk] ?? 1, p = x => F * x / 100, S = mixSum(r.mix) || 100, mix = Object.entries(r.mix).filter(([, v]) => n(v) > 0).map(([k, v]) => ({ k, p: n(v) / S * 100 })), out = { F, pre: null, rows: [], extra: p(r.extra) };
   let water = p(r.water), yeast = 0, ff = 0;
   if (r.kind === 'biga') {
     // The strongest flour (first in the mix) goes in the biga; the delicate ones wait for the second dough.
     let left = r.biga; const inBiga = {}, order = [...mix].sort((a, b) => (b.k === 'hv') - (a.k === 'hv'));
     order.forEach(m => { const x = Math.min(left, m.p); inBiga[m.k] = x; left -= x });
-    const bw = p(r.biga) * BIGA_W / 100, by = p(r.biga) * BIGA_Y / 100;
-    out.pre = { rows: [...mix.filter(m => inBiga[m.k] > .01).map(m => ({ k: m.k, g: p(inBiga[m.k]), p: inBiga[m.k] })), { k: 'water', g: bw, p: r.biga * BIGA_W / 100 }, { k: 'yeast', g: by, p: r.biga * BIGA_Y / 100 }] };
+    const bw = p(r.biga) * BIGA_W / 100, by = p(r.biga) * BIGA_Y / 100 * y;
+    out.pre = { rows: [...mix.filter(m => inBiga[m.k] > .01).map(m => ({ k: m.k, g: p(inBiga[m.k]), p: inBiga[m.k] })), { k: 'water', g: bw, p: r.biga * BIGA_W / 100 }, { k: 'yeast', g: by, p: r.biga * BIGA_Y / 100 * y }] };
     out.pre.total = out.pre.rows.reduce((a, x) => a + x.g, 0);
     out.rows.push({ k: 'biga', g: out.pre.total });
     mix.forEach(m => { const x = m.p - (inBiga[m.k] || 0); if (x > .01) out.rows.push({ k: m.k, g: p(x), p: x }) });
@@ -74,7 +75,7 @@ export function dough(r, F, type = 'licoli') {
     const c = convert(p(r.mad), 'licoli', type); ff = c.flour; water += c.water;
     out.st = { g: c.g, flour: ff, water: c.g - ff };
     if (r.mad) out.rows.push({ k: 'starter', g: c.g, p: F ? c.g / F * 100 : 0 });
-    yeast = p(r.yeast); if (r.yeast) out.rows.push({ k: 'yeast', g: yeast, p: r.yeast });
+    yeast = p(r.yeast) * y; if (r.yeast) out.rows.push({ k: 'yeast', g: yeast, p: r.yeast * y });
   }
   const iw = out.rows.findIndex(x => !FLOURS.includes(x.k) && x.k !== 'biga'), at = iw < 0 ? out.rows.length : iw;
   out.rows.splice(at, 0, { k: 'water', g: water, p: F ? water / F * 100 : 0 });

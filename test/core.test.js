@@ -36,3 +36,9 @@ test('recipes from scratch: sane values, inside their own references, every comb
     near(C.dough(r, C.flourFor(r, 'pieces', { pcs: 3, g: 500 })).total, 1500, 1); assert.ok(C.bulk(r, 20) > 0);
   }
 });
+
+test('dry yeast: a third or a half of fresh, and the target weight still holds', () => {
+  const r = { ...R('land'), mad: 0, yeast: 1.5 }, f = C.dough(r, 1000); near(g(f.rows, 'yeast'), 15, .01); near(g(C.dough(r, 1000, 'licoli', 'instant').rows, 'yeast'), 5, .01); near(g(C.dough(r, 1000, 'licoli', 'active').rows, 'yeast'), 7.5, .01);
+  for (const y of ['fresh', 'instant', 'active']) for (const x of [r, R('pinsa'), R('rug')]) near(C.dough(x, C.flourFor(x, 'pieces', { pcs: 2, g: 800 }, 'licoli', y), 'licoli', y).total, 1600, .5);
+  near(g(C.dough({ ...R('pinsa') }, 3000 / .7, 'licoli', 'instant').pre.rows, 'yeast'), 10, .01);
+});
