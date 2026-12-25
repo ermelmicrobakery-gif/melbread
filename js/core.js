@@ -38,6 +38,10 @@ export function preferment(kind, flour, h, yeast) {
 }
 
 /* ---------- dough ---------- */
+export const FLOURS = ['hv', 'hi', 'em', 'sp', 'ru', 'sv', 'du', 'by', 'ha'];
+export const share = (r, ...k) => { const S = mixSum(r.mix) || 1; return k.reduce((a, x) => a + n(r.mix[x]), 0) / S * 100 };
+export const isRye = r => share(r, 'ru', 'sv') >= 40, isDelicate = r => !isRye(r) && share(r, 'em', 'sp') >= 40;
+export const shapeOf = r => r.shape || (r.kind !== 'biga' ? 'loaf' : r.tray ? 'tray' : 'flat');
 export const BIGA_W = 45, BIGA_Y = 1;
 export const mixSum = m => Object.values(m).reduce((a, b) => a + n(b), 0);
 // Percentages on the flour in the bowl, starter counted apart, the way a baker writes them.
@@ -72,7 +76,7 @@ export function dough(r, F, type = 'licoli') {
     if (r.mad) out.rows.push({ k: 'starter', g: c.g, p: F ? c.g / F * 100 : 0 });
     yeast = p(r.yeast); if (r.yeast) out.rows.push({ k: 'yeast', g: yeast, p: r.yeast });
   }
-  const iw = out.rows.findIndex(x => !['hv', 'em', 'sp', 'ru', 'biga'].includes(x.k)), at = iw < 0 ? out.rows.length : iw;
+  const iw = out.rows.findIndex(x => !FLOURS.includes(x.k) && x.k !== 'biga'), at = iw < 0 ? out.rows.length : iw;
   out.rows.splice(at, 0, { k: 'water', g: water, p: F ? water / F * 100 : 0 });
   if (r.salt) out.rows.push({ k: 'salt', g: p(r.salt), p: r.salt });
   if (r.honey) out.rows.push({ k: 'honey', g: p(r.honey), p: r.honey });
@@ -91,7 +95,7 @@ export function bulk(r, t) {
   const s = speed(t) / speed(26); if (r.kind === 'biga') return 1.7 * s; if (r.yeast) return 1.6 / Math.sqrt(r.yeast) * s;
   return 4.7 * Math.sqrt(20 / clamp(r.mad, 5, 50)) * s;
 }
-export const finalProof = (r, t) => (r.kind === 'biga' ? 1 : r.yeast ? .9 : 2) * speed(t) / speed(26);
+export const finalProof = (r, t) => (r.kind === 'biga' || shapeOf(r) !== 'loaf' && r.yeast ? 1 : r.yeast ? .9 : 2) * speed(t) / speed(26);
 // Steps with their hours, last one first when you count back from the time you want the bread.
 export function plan(steps, end) { let t = +end; return [...steps].reverse().map(s => { const stop = t; t -= s.h * 36e5; return { ...s, start: t, stop } }).reverse() }
 

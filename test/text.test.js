@@ -11,3 +11,10 @@ test('free questions find the right answer', () => {
 });
 test('app texts are complete', () => { const s = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'); for (const m of s.matchAll(/\bX\(('(?:[^'\\]|\\.)*')(,\s*'(?:[^'\\]|\\.)*')*\)/g)) assert.equal((m[0].match(/'(?:[^'\\]|\\.)*'/g) || []).length, 3, m[0]) });
 test('privacy says the same things in every language', async () => { const { TEXT } = await import('../js/privacy.js'); const shape = x => x[3].map(([h, b]) => Array.isArray(b) ? b.length : 1); ['nb', 'en'].forEach(l => assert.deepEqual(shape(TEXT[l]), shape(TEXT.it))); });
+test('recipes from scratch have complete steps for their shape', async () => {
+  const { preset } = await import('../js/recipes.js'), C = await import('../js/core.js'); full({ a: S.MAKE, b: S.SHAPE, c: S.FNOTE }, 'make');
+  for (const lift of ['madre', 'biga', 'yeast']) for (const shape of ['loaf', 'tray', 'flat']) for (const f of C.FLOURS) for (const cold of [true, false]) {
+    const L = S.steps(preset(lift, shape, f), { t: 20, cold, peakH: 12 }), id = L.map(x => x.id).join(' '); L.forEach(x => full(x, x.id));
+    assert.match(id, /mix bulk shape (rest cold|proof) bake cool$/, lift + shape + f + ' ' + id); assert.equal(id.startsWith('feed'), lift === 'madre'); assert.equal(id.startsWith('biga'), lift === 'biga'); if (shape !== 'loaf') assert.ok(!id.includes('cold'));
+  }
+});

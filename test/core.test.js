@@ -27,3 +27,12 @@ test('peak: fixed point, direction and inverse', () => {
 test('water, yeast and the book example', () => { assert.equal(C.waterTemp(25, 22, 21, 10), 22); assert.equal(C.preWater('biga', 20, 20), 15); near(C.poolishYeast(1), 2.5, .01); near(C.poolishYeast(18), .1, .01); near(C.preferment('biga', 1000, 16, 'instant').yeast, 3.33, .01) });
 test('plan counts back', () => { const p = C.plan([{ h: 1 }, { h: 2 }], new Date(2026, 0, 1, 10)); assert.equal(new Date(p[0].start).getHours(), 7); assert.equal(+p[0].stop, +p[1].start) });
 test('blend', () => { const b = C.blend([{ k: 'siktet', p: 60, prot: 12 }, { k: 'rug', p: 40, prot: 9, whole: true }]); near(b.prot, 10.8, .01); assert.equal(C.skala(b.whole), 1); assert.equal(b.rye, 40) });
+
+test('recipes from scratch: sane values, inside their own references, every combination scales', async () => {
+  const { preset, ref, LIM } = await import('../js/recipes.js');
+  for (const lift of ['madre', 'biga', 'yeast']) for (const shape of ['loaf', 'tray', 'flat']) for (const f of C.FLOURS) {
+    const r = preset(lift, shape, f), R = ref(r), at = lift + shape + f; assert.equal(C.mixSum(r.mix), 100, at); assert.equal(C.shapeOf(r), shape);
+    for (const k of ['water', 'extra', 'salt', 'oil', ...(lift === 'biga' ? ['biga'] : [lift === 'madre' ? 'mad' : 'yeast'])]) { assert.ok(r[k] >= R[k][0] && r[k] <= R[k][1], at + k); assert.ok(r[k] >= LIM[k][0] && r[k] <= LIM[k][1]) }
+    near(C.dough(r, C.flourFor(r, 'pieces', { pcs: 3, g: 500 })).total, 1500, 1); assert.ok(C.bulk(r, 20) > 0);
+  }
+});
