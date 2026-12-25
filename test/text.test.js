@@ -18,3 +18,4 @@ test('recipes from scratch have complete steps for their shape', async () => {
     assert.match(id, /mix bulk shape (rest cold|proof) bake cool$/, lift + shape + f + ' ' + id); assert.equal(id.startsWith('feed'), lift === 'madre'); assert.equal(id.startsWith('biga'), lift === 'biga'); if (shape !== 'loaf') assert.ok(!id.includes('cold'));
   }
 });
+test('version numbers match', () => { const v = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8').match(/'mb-(\d+)'/)[1]; assert.match(fs.readFileSync(new URL('../js/version.js', import.meta.url), 'utf8'), new RegExp('VERSION = ' + v + ';')) });
