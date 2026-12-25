@@ -10,3 +10,4 @@ test('free questions find the right answer', () => {
   assert.equal(search('xyz qwerty', 'mix').length, 0); I.setLang('it');
 });
 test('app texts are complete', () => { const s = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'); for (const m of s.matchAll(/\bX\(('(?:[^'\\]|\\.)*')(,\s*'(?:[^'\\]|\\.)*')*\)/g)) assert.equal((m[0].match(/'(?:[^'\\]|\\.)*'/g) || []).length, 3, m[0]) });
+test('privacy says the same things in every language', async () => { const { TEXT } = await import('../js/privacy.js'); const shape = x => x[3].map(([h, b]) => Array.isArray(b) ? b.length : 1); ['nb', 'en'].forEach(l => assert.deepEqual(shape(TEXT[l]), shape(TEXT.it))); });

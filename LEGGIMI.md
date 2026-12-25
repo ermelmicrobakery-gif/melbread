@@ -3,11 +3,9 @@ Ricette aperte, lievito madre, temperature e il perché di ogni passaggio. Itali
 
 Il progetto Supabase "melbread" (Stoccolma) è pronto e collegato in `js/config.js`. È separato da Melbook: eliminare un account qui non tocca l'altro. `supabase/schema.sql` e `supabase/book.sql` servono solo per ricrearlo.
 
-Per aprire l'app:
-1. Pubblicare questa cartella su GitHub Pages.
-2. Supabase > Authentication > URL Configuration: indirizzo dell'app come Site URL e tra i Redirect URLs.
-3. Supabase > Authentication: password minima di 10 caratteri. Per utenti veri serve un invio e-mail proprio (SMTP), quello incluso è solo per le prove.
-4. Completare `privacy.html`.
+Online su GitHub Pages. Indirizzo, contatto e informativa privacy sono impostati.
+
+Prima di aprirla a molti: un invio e-mail proprio (SMTP) in Supabase > Authentication, e l'accordo sul trattamento dei dati (DPA) da accettare nel pannello Supabase. Se cambia quello che l'app raccoglie, aggiornare `js/privacy.js` e la data.
 
 I testi del libro non stanno in questa cartella: sono in una tabella protetta, e chi ha un account riceve solo i passaggi che rispondono alla sua domanda.
 
