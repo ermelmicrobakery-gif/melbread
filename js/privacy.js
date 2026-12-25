@@ -36,7 +36,7 @@ export const TEXT = {
     ['Your rights', ['See, correct and get a copy of your data: choose "Copy everything" in Settings.', 'Delete it: choose "Delete account" in Settings.', 'Ask us to limit its use, or object: write to us and we answer within a month.', 'You can also complain to Datatilsynet, the Norwegian authority (datatilsynet.no), or to the one in your country.']],
     ['If something changes', 'We update this page and the date at the top. If the change matters, we say so in the app.']]]
 };
-if (typeof document !== 'undefined' && document.querySelector('#privacy')) {
+if (typeof document !== 'undefined' && document.querySelector?.('#privacy')) {
   let l = 'it'; try { l = JSON.parse(localStorage.getItem('mb-ui') || '{}').lang || (/^(nb|nn|no|da|sv)/.test(navigator.language) ? 'nb' : /^it/.test(navigator.language) ? 'it' : 'en') } catch { }
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), fill = s => esc(s).replace('{c}', `<a href="mailto:${esc(CONTACT)}">${esc(CONTACT)}</a>`);
   const show = () => {
