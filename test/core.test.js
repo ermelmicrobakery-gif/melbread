@@ -24,7 +24,7 @@ test('peak: fixed point, direction and inverse', () => {
   near(C.peak(1, 27), 4, .05); assert.ok(C.peak(10, 19) > 12 && C.peak(10, 19) < 14); assert.ok(C.peak(5, 27) < C.peak(10, 27)); assert.ok(C.peak(5, 20) > C.peak(5, 26));
   [1, 5, 10, 20].forEach(f => near(C.ratioFor(C.peak(f, 21, 1.2), 21, 1.2), f, .001));
 });
-test('water, yeast and the book example', () => { assert.equal(C.waterTemp(25, 22, 21, 10), 22); assert.equal(C.preWater('biga', 20, 20), 15); near(C.poolishYeast(1), 2.5, .01); near(C.poolishYeast(18), .1, .01); near(C.preferment('biga', 1000, 16, 'instant').yeast, 3.33, .01) });
+test('water, yeast and the book example', () => { assert.equal(C.waterTemp(25, 22, 21, 10), 22); assert.equal(C.preWater('biga', 20, 20), 15); near(C.poolishYeast(1), 2.5, .01); near(C.poolishYeast(18), .1, .01); near(C.preferment('biga', 1000, 16, 'instant').yeast, 5, .01); near(C.preferment('poolish', 1000, 16.5, 'instant').yeast, .333, .01) });
 test('plan counts back', () => { const p = C.plan([{ h: 1 }, { h: 2 }], new Date(2026, 0, 1, 10)); assert.equal(new Date(p[0].start).getHours(), 7); assert.equal(+p[0].stop, +p[1].start) });
 test('blend', () => { const b = C.blend([{ k: 'siktet', p: 60, prot: 12 }, { k: 'rug', p: 40, prot: 9, whole: true }]); near(b.prot, 10.8, .01); assert.equal(C.skala(b.whole), 1); assert.equal(b.rye, 40) });
 
@@ -40,7 +40,7 @@ test('recipes from scratch: sane values, inside their own references, every comb
 test('dry yeast: a third or a half of fresh, and the target weight still holds', () => {
   const r = { ...R('land'), mad: 0, yeast: 1.5 }, f = C.dough(r, 1000); near(g(f.rows, 'yeast'), 15, .01); near(g(C.dough(r, 1000, 'licoli', 'instant').rows, 'yeast'), 5, .01); near(g(C.dough(r, 1000, 'licoli', 'active').rows, 'yeast'), 7.5, .01);
   for (const y of ['fresh', 'instant', 'active']) for (const x of [r, R('pinsa'), R('rug')]) near(C.dough(x, C.flourFor(x, 'pieces', { pcs: 2, g: 800 }, 'licoli', y), 'licoli', y).total, 1600, .5);
-  near(g(C.dough({ ...R('pinsa') }, 3000 / .7, 'licoli', 'instant').pre.rows, 'yeast'), 10, .01);
+  near(g(C.dough({ ...R('pinsa') }, 3000 / .7, 'licoli', 'instant').pre.rows, 'yeast'), 15, .01); near(g(C.dough({ ...R('pinsa') }, 3000 / .7, 'licoli', 'active').pre.rows, 'yeast'), 15, .01);
 });
 
 test('biga water is always 45 % of the biga flour, whatever else changes', () => { for (const b of [20, 50, 70, 100]) for (const w of [65, 73, 80]) for (const y of ['fresh', 'instant']) { const d = C.dough({ ...R('pinsa'), biga: b, water: w }, 1234, 'licoli', y); near(g(d.pre.rows, 'water') / (1234 * b / 100), .45, 1e-9) } });

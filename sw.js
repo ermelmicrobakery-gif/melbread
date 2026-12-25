@@ -1,5 +1,5 @@
 // Keeps the app on the device so it opens without a connection. Raise V at every update.
-const V = 'mb-11', FILES = ['./', 'index.html', 'app.css', 'privacy.html', 'manifest.webmanifest', 'vendor/supabase.js', 'vendor/figtree.woff2', 'icons/icon.svg', 'icons/icon-192.png', ...['app', 'core', 'store', 'i18n', 'config', 'recipes', 'steps', 'why', 'tips', 'art', 'privacy', 'version'].map(f => `js/${f}.js`)];
+const V = 'mb-12', FILES = ['./', 'index.html', 'app.css', 'privacy.html', 'manifest.webmanifest', 'vendor/supabase.js', 'vendor/figtree.woff2', 'icons/icon.svg', 'icons/icon-192.png', ...['app', 'core', 'store', 'i18n', 'config', 'recipes', 'steps', 'why', 'tips', 'art', 'privacy', 'version'].map(f => `js/${f}.js`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const old = (await caches.keys()).filter(x => x.startsWith('mb-') && x !== V); await Promise.all(old.map(x => caches.delete(x))); await self.clients.claim();

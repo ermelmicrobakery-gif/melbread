@@ -30,11 +30,13 @@ export const hydration = (flour, water, st, type) => { const f = st / (1 + TYPES
 
 /* ---------- pre-ferments ---------- */
 export const YEAST = { fresh: 1, instant: 1 / 3, active: 1 / 2 };
+// In a biga instant yeast counts as half of fresh: Nicolò's own rule.
+export const yeastFor = (yk, biga) => biga && yk === 'instant' ? 1 / 2 : YEAST[yk] ?? 1;
 // Fresh yeast on the flour. Biga 1 %; poolish from 2.5 % (1-2 hours) to 0.1 % (15-18 hours).
 export const poolishYeast = h => 2.5 * Math.exp(-Math.log(25) / 15 * (clamp(h, 1.5, 16.5) - 1.5));
 export function preferment(kind, flour, h, yeast) {
   const p = kind === 'biga' ? 1 : poolishYeast(h);
-  return { flour, water: flour * (kind === 'biga' ? .45 : 1), yeast: flour * p / 100 * YEAST[yeast], p };
+  return { flour, water: flour * (kind === 'biga' ? .45 : 1), yeast: flour * p / 100 * yeastFor(yeast, kind === 'biga'), p };
 }
 
 /* ---------- dough ---------- */
@@ -50,7 +52,7 @@ export const trayGrams = (a, b, round) => round ? Math.PI * a * a / 4 / 2 : a * 
 
 // mode: pieces {pcs, g} · flour {flour} · starter {st} (ripe starter or ripe biga) · tray {w, l, round, trays}
 export function flourFor(r, mode, v, type = 'licoli', yeast = 'fresh') {
-  const y = YEAST[yeast] ?? 1;
+  const y = yeastFor(yeast, r.kind === 'biga');
   if (mode === 'flour') return n(v.flour);
   if (mode === 'starter') return r.kind === 'biga' ? (r.biga ? n(v.st) / (1 + BIGA_W / 100 + BIGA_Y / 100 * y) / r.biga * 100 : 0) : (r.mad ? convert(n(v.st), type, 'licoli').g / r.mad * 100 : 0);
   const g = mode === 'tray' ? trayGrams(n(v.w), n(v.round ? v.w : v.l), v.round) * n(v.trays) : n(v.pcs) * n(v.g);
@@ -58,7 +60,7 @@ export function flourFor(r, mode, v, type = 'licoli', yeast = 'fresh') {
 }
 // Turns a recipe and an amount of flour into grams.
 export function dough(r, F, type = 'licoli', yk = 'fresh') {
-  const y = YEAST[yk] ?? 1, p = x => F * x / 100, S = mixSum(r.mix) || 100, mix = Object.entries(r.mix).filter(([, v]) => n(v) > 0).map(([k, v]) => ({ k, p: n(v) / S * 100 })), out = { F, pre: null, rows: [], extra: p(r.extra) };
+  const y = yeastFor(yk, r.kind === 'biga'), p = x => F * x / 100, S = mixSum(r.mix) || 100, mix = Object.entries(r.mix).filter(([, v]) => n(v) > 0).map(([k, v]) => ({ k, p: n(v) / S * 100 })), out = { F, pre: null, rows: [], extra: p(r.extra) };
   let water = p(r.water), yeast = 0, ff = 0;
   if (r.kind === 'biga') {
     // The strongest flour (first in the mix) goes in the biga; the delicate ones wait for the second dough.

@@ -95,3 +95,5 @@ export const YK = {
   instant: [L('Secco istantaneo', 'Tørr, hurtig', 'Instant dry'), L('Lievito secco istantaneo', 'Tørrgjær, hurtig', 'Instant dry yeast'), L('Ne serve un terzo del fresco. Mescolalo direttamente nella farina.', 'Du trenger en tredel av fersk. Bland den rett i melet.', 'You need a third of the fresh amount. Mix it straight into the flour.')],
   active: [L('Secco attivo', 'Tørr, vanlig', 'Active dry'), L('Lievito secco attivo', 'Tørrgjær, vanlig', 'Active dry yeast'), L('Ne serve la metà del fresco. Prima scioglilo in un po’ d’acqua tiepida, presa da quella della ricetta.', 'Du trenger halvparten av fersk. Løs den først opp i litt lunkent vann, tatt fra oppskriften.', 'You need half the fresh amount. First dissolve it in a little lukewarm water taken from the recipe.')]
 };
+export const YBIGA = L('Nella biga ne serve la metà del fresco. Mescolalo direttamente nella farina.', 'I biga trenger du halvparten av fersk. Bland den rett i melet.', 'In a biga you need half the fresh amount. Mix it straight into the flour.');
+export const yeastHow = (k, biga) => biga && k === 'instant' ? YBIGA : YK[k][2];
