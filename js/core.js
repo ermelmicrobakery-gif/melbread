@@ -107,3 +107,5 @@ export function blend(L) {
   return { sum: L.reduce((a, x) => a + n(x.p), 0), prot: q(x => n(x.prot)), whole: q(x => x.whole ? 100 : 0), rye: q(x => /rug/.test(x.k) ? 100 : 0), weak: q(x => /rug|bygg|havre/.test(x.k) ? 100 : 0), soft: q(x => /emmer|spelt/.test(x.k) ? 100 : 0) };
 }
 export const skala = w => w < 25 ? 0 : w < 50 ? 1 : w < 75 ? 2 : 3;
+// The other way round: from the time you start to the time it should be ready.
+export function planFrom(steps, start) { let t = +start; return steps.map(s => { const a = t; t += s.h * 36e5; return { ...s, start: a, stop: t } }) }

@@ -44,3 +44,5 @@ test('dry yeast: a third or a half of fresh, and the target weight still holds',
 });
 
 test('biga water is always 45 % of the biga flour, whatever else changes', () => { for (const b of [20, 50, 70, 100]) for (const w of [65, 73, 80]) for (const y of ['fresh', 'instant']) { const d = C.dough({ ...R('pinsa'), biga: b, water: w }, 1234, 'licoli', y); near(g(d.pre.rows, 'water') / (1234 * b / 100), .45, 1e-9) } });
+
+test('planning from the start and from the end agree', () => { const S = [{ h: 12 }, { h: .5 }, { h: 7.4 }], a = C.planFrom(S, new Date(2026, 0, 1, 8)), b = C.plan(S, a.at(-1).stop); a.forEach((x, i) => { near(x.start, b[i].start, 1); near(x.stop, b[i].stop, 1) }) });
