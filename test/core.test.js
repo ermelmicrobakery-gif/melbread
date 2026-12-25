@@ -42,3 +42,5 @@ test('dry yeast: a third or a half of fresh, and the target weight still holds',
   for (const y of ['fresh', 'instant', 'active']) for (const x of [r, R('pinsa'), R('rug')]) near(C.dough(x, C.flourFor(x, 'pieces', { pcs: 2, g: 800 }, 'licoli', y), 'licoli', y).total, 1600, .5);
   near(g(C.dough({ ...R('pinsa') }, 3000 / .7, 'licoli', 'instant').pre.rows, 'yeast'), 10, .01);
 });
+
+test('biga water is always 45 % of the biga flour, whatever else changes', () => { for (const b of [20, 50, 70, 100]) for (const w of [65, 73, 80]) for (const y of ['fresh', 'instant']) { const d = C.dough({ ...R('pinsa'), biga: b, water: w }, 1234, 'licoli', y); near(g(d.pre.rows, 'water') / (1234 * b / 100), .45, 1e-9) } });
