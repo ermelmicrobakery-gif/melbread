@@ -1,6 +1,6 @@
 // The steps of each dough, with what to look at and why. `hand` = your hands are needed.
 import { L } from './i18n.js';
-import { bulk, finalProof, isRye, isDelicate, shapeOf } from './core.js';
+import { bulk, bulkFrom, finalProof, isRye, isDelicate, shapeOf } from './core.js';
 
 export const NAMES = {
   land: [L('Pane di tutti i giorni', 'Landbrød', 'Everyday loaf'), L('Grano ed emmer, licoli', 'Hvete og emmer, surdeig', 'Wheat and emmer, sourdough')],
@@ -36,7 +36,7 @@ export const BAKE = {
 
 const S = (id, h, hand, n, x, look, w) => ({ id, h, hand, n, x, look, w });
 export function steps(r, o) { // o: {t room °C, cold, peakH, ratio}
-  const B = bulk(r, o.t), out = [], delicate = isDelicate(r), rye = isRye(r), form = shapeOf(r), tray = form === 'tray';
+  const B = o.dough ? bulkFrom(r, o.dough, o.t, o.kg) : bulk(r, o.t), out = [], delicate = isDelicate(r), rye = isRye(r), form = shapeOf(r), tray = form === 'tray';
   const doubling = S('bulk', B, false, L('Aspetta il raddoppio', 'Vent til den er dobbelt så stor', 'Wait until it doubles'), L('Metti l’impasto in un contenitore dritto, coprilo e segna il livello con una linea. È il tuo segno di partenza: si guarda sempre quello. Non toccarlo più, niente pieghe.', 'Legg deigen i en rett beholder, dekk til og merk av nivået med en strek. Det er startmerket ditt, og det er alltid det du ser på. Ikke rør den mer, ingen bretting.', 'Put the dough in a straight container, cover it and mark the level with a line. That is your starting mark, and it is always what you watch. Do not touch it again, no folds.'), L('Ha superato la linea ed è arrivato al doppio. Un pezzetto messo nell’acqua galleggia.', 'Den har passert streken og er dobbelt så stor. En liten bit flyter i vann.', 'It has passed the line and reached double. A small piece floats in water.'), ['double', 'nofold']);
   const cool = min => S('cool', min, false, L('Raffredda su una griglia', 'Avkjøl på rist', 'Cool on a rack'), rye ? L('Lascialo fuori dal sacchetto. Con la segale aspetta il giorno dopo per tagliarlo.', 'Ikke legg det i pose. Med rug venter du til dagen etter med å skjære.', 'Keep it out of the bag. With rye, wait until the next day to cut it.') : L('Mai chiuso in un sacchetto finché è caldo.', 'Aldri i lukket pose så lenge det er varmt.', 'Never in a closed bag while it is warm.'), L('È freddo anche sotto.', 'Det er kaldt også på undersiden.', 'It is cold underneath too.'), ['cool']);
   const flat = () => {

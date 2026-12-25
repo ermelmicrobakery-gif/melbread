@@ -109,3 +109,14 @@ export function blend(L) {
 export const skala = w => w < 25 ? 0 : w < 50 ? 1 : w < 75 ? 2 : 3;
 // The other way round: from the time you start to the time it should be ready.
 export function planFrom(steps, start) { let t = +start; return steps.map(s => { const a = t; t += s.h * 36e5; return { ...s, start: a, stop: t } }) }
+// First rise when the dough leaves the bowl at `dough` °C in a room at `room` °C. It drifts towards the room, a big one
+// more slowly than a small one, and the yeast follows the temperature hour by hour. Still an estimate.
+export function bulkFrom(r, dough, room, kg = 1.5) {
+  const need = bulk(r, 26), tau = clamp(3 * Math.sqrt(Math.max(kg, .1)), 1.5, 12), dt = .05; let done = 0, h = 0;
+  while (done < 1 && h < 72) { done += dt / (need * speed(room + (dough - room) * Math.exp(-h / tau)) / speed(26)); h += dt }
+  return h;
+}
+// What the dough really reaches when the water can only be between 1 and 40 °C.
+export function waterPlan(want, room, flour, rub) { const raw = waterTemp(want, room, flour, rub), use = clamp(raw, 1, 40); return { raw, use, dough: (use + room + flour + rub) / 3 } }
+// Heat of the mixer, from the temperature measured at the end.
+export const rubFrom = (measured, room, flour, water) => clamp(measured * 3 - room - flour - water, -10, 30);

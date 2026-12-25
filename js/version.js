@@ -1,1 +1,1 @@
-export const VERSION = 9; // same number as V in sw.js
+export const VERSION = 10; // same number as V in sw.js

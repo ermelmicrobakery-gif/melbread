@@ -46,3 +46,10 @@ test('dry yeast: a third or a half of fresh, and the target weight still holds',
 test('biga water is always 45 % of the biga flour, whatever else changes', () => { for (const b of [20, 50, 70, 100]) for (const w of [65, 73, 80]) for (const y of ['fresh', 'instant']) { const d = C.dough({ ...R('pinsa'), biga: b, water: w }, 1234, 'licoli', y); near(g(d.pre.rows, 'water') / (1234 * b / 100), .45, 1e-9) } });
 
 test('planning from the start and from the end agree', () => { const S = [{ h: 12 }, { h: .5 }, { h: 7.4 }], a = C.planFrom(S, new Date(2026, 0, 1, 8)), b = C.plan(S, a.at(-1).stop); a.forEach((x, i) => { near(x.start, b[i].start, 1); near(x.stop, b[i].stop, 1) }) });
+
+test('dough temperature changes the rise, and gives the plain estimate when it equals the room', () => {
+  RECIPES.forEach(r => { near(C.bulkFrom(r, 21, 21, 2), C.bulk(r, 21), .1); assert.ok(C.bulkFrom(r, 26, 20, 2) < C.bulk(r, 20)); assert.ok(C.bulkFrom(r, 26, 20, 2) > C.bulk(r, 26)); assert.ok(C.bulkFrom(r, 18, 24, 2) > C.bulk(r, 24)); assert.ok(C.bulkFrom(r, 26, 20, 8) <= C.bulkFrom(r, 26, 20, 1)) });
+});
+test('water plan: book example, limits and learning the mixer', () => {
+  const p = C.waterPlan(25, 22, 21, 10); assert.equal(p.raw, 22); near(p.dough, 25, .001); const h = C.waterPlan(27, 12, 12, 0); assert.equal(h.use, 40); near(h.dough, 64 / 3, .001); near(C.rubFrom(27, 22, 21, 22), 16, .001);
+});
