@@ -1,0 +1,12 @@
+import test from 'node:test'; import assert from 'node:assert'; import fs from 'node:fs'; globalThis.document = { documentElement: {} };
+const { TIPS, search } = await import('../js/tips.js'), { WHY } = await import('../js/why.js'), S = await import('../js/steps.js'), { RECIPES, LIM } = await import('../js/recipes.js'), I = await import('../js/i18n.js');
+const ids = new Set(WHY.map(w => w.id)), full = (o, at) => { if (o && typeof o === 'object') { if ('it' in o) ['it', 'nb', 'en'].forEach(l => assert.ok(typeof o[l] === 'string' && o[l], at + ' ' + l)); else Object.entries(o).forEach(([k, v]) => full(v, at + '.' + k)) } };
+test('every text exists in three languages', () => { full(TIPS, 'tips'); full(WHY, 'why'); full({ a: S.NAMES, b: S.ING, c: S.BAKE, d: S.MOVE, e: S.STARTER }, 'steps') });
+test('every step has a reason, a sign and at least one tip', () => { RECIPES.forEach(r => [true, false].forEach(cold => S.steps(r, { t: 21, cold, peakH: 12 }).forEach(s => { full(s, r.id + s.id); assert.ok(s.h > 0); assert.ok(s.w.length && s.w.every(w => ids.has(w)), s.id); assert.ok(TIPS.some(x => x.at.includes(s.id)), 'no tip for ' + s.id) }))) });
+test('tips point to a reason', () => TIPS.forEach(x => assert.ok(ids.has(x.w), x.id)));
+test('free questions find the right answer', () => {
+  const top = (l, q, s) => { I.setLang(l); const r = search(q, s)[0]; return r && I.t(r.q) };
+  assert.match(top('it', 'il mio impasto è troppo appiccicoso, cosa faccio?', 'mix'), /molle/); assert.match(top('it', 'non cresce da ore', 'bulk'), /Non cresce/); assert.match(top('nb', 'deigen er veldig klissete', 'mix'), /klistrer/); assert.match(top('en', 'my starter smells sour', 'feed'), /vinegar/); assert.match(top('it', 'devo uscire, lo metto in frigo?', 'bulk'), /uscire/);
+  assert.equal(search('xyz qwerty', 'mix').length, 0); I.setLang('it');
+});
+test('app texts are complete', () => { const s = fs.readFileSync(new URL('../js/app.js', import.meta.url), 'utf8'); for (const m of s.matchAll(/\bX\(('(?:[^'\\]|\\.)*')(,\s*'(?:[^'\\]|\\.)*')*\)/g)) assert.equal((m[0].match(/'(?:[^'\\]|\\.)*'/g) || []).length, 3, m[0]) });

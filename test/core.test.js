@@ -1,0 +1,29 @@
+import test from 'node:test'; import assert from 'node:assert'; import * as C from '../js/core.js'; import { RECIPES } from '../js/recipes.js';
+const near = (a, b, e = .5) => assert.ok(Math.abs(a - b) <= e, `${a} vs ${b}`), g = (d, k) => d.find(x => x.k === k).g;
+const R = id => RECIPES.find(r => r.id === id);
+test('biga on 3 kg of flour matches the sheet used in the lab', () => {
+  const r = { ...R('pinsa'), extra: 0 }, F = C.flourFor(r, 'flour', { flour: 3000 / .7 }), d = C.dough(r, F);
+  near(d.pre.rows[0].g, 3000); near(g(d.pre.rows, 'water'), 1350); near(g(d.pre.rows, 'yeast'), 30); near(d.F, 4286, 1);
+  near(g(d.rows, 'water') + 1350, 4286 * .73, 2); near(g(d.rows, 'salt'), 86, 1); near(g(d.rows, 'oil'), 86, 1);
+  near(g(d.rows, 'em') + g(d.rows, 'hv'), 1286, 1); near(g(d.rows, 'em'), 857, 1);
+});
+test('60x40 tray takes 1200 g, a 20 cm round 157 g', () => { near(C.trayGrams(60, 40), 1200); near(C.trayGrams(20, 20, true), 157) });
+test('every way of scaling lands on the target', () => {
+  RECIPES.forEach(r => {
+    near(C.dough(r, C.flourFor(r, 'pieces', { pcs: 6, g: 850 })).total, 5100, 1);
+    near(C.dough(r, C.flourFor(r, 'tray', { w: 60, l: 40, trays: 2 })).total, 2400, 1);
+    ['licoli', 'semi', 'solido'].forEach(t => { const d = C.dough(r, C.flourFor(r, 'starter', { st: 400 }, t), t); near(r.kind === 'biga' ? d.pre.total : d.st.g, 400, .1) });
+  });
+});
+test('changing the kind of starter keeps weight and real hydration', () => {
+  const r = R('land'), a = C.dough(r, 1000), b = C.dough(r, 1000, 'solido'); near(a.total, b.total, .01); near(a.st.flour, b.st.flour, .01); near(a.st.g, 200); near(b.st.g, 150); near(g(b.rows, 'water'), 700);
+  near(a.hyd[0], 750 / 1100 * 100, .01); near(a.hyd[0], C.hydration(1000, 650, 200, 'licoli'), .01); near(b.hyd[0], C.hydration(1000, 700, 150, 'solido'), .01);
+});
+test('feeding', () => { const f = C.feed(1100, 0, 10, 'licoli'); near(f.old, 52.4); near(f.flour, 523.8); near(f.old + f.flour + f.water, 1100, .01) });
+test('peak: fixed point, direction and inverse', () => {
+  near(C.peak(1, 27), 4, .05); assert.ok(C.peak(10, 19) > 12 && C.peak(10, 19) < 14); assert.ok(C.peak(5, 27) < C.peak(10, 27)); assert.ok(C.peak(5, 20) > C.peak(5, 26));
+  [1, 5, 10, 20].forEach(f => near(C.ratioFor(C.peak(f, 21, 1.2), 21, 1.2), f, .001));
+});
+test('water, yeast and the book example', () => { assert.equal(C.waterTemp(25, 22, 21, 10), 22); assert.equal(C.preWater('biga', 20, 20), 15); near(C.poolishYeast(1), 2.5, .01); near(C.poolishYeast(18), .1, .01); near(C.preferment('biga', 1000, 16, 'instant').yeast, 3.33, .01) });
+test('plan counts back', () => { const p = C.plan([{ h: 1 }, { h: 2 }], new Date(2026, 0, 1, 10)); assert.equal(new Date(p[0].start).getHours(), 7); assert.equal(+p[0].stop, +p[1].start) });
+test('blend', () => { const b = C.blend([{ k: 'siktet', p: 60, prot: 12 }, { k: 'rug', p: 40, prot: 9, whole: true }]); near(b.prot, 10.8, .01); assert.equal(C.skala(b.whole), 1); assert.equal(b.rye, 40) });
