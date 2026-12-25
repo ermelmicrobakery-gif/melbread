@@ -2,4 +2,4 @@
 export const APP = 'Melbread';
 export const SUPABASE_URL = 'https://mvqaojodrkurtnzhnqab.supabase.co';
 export const SUPABASE_KEY = 'sb_publishable_-oXDQiXdcOj9rP3KIZOmrQ_oZBlgTuF';
-export const CONTACT = '';
+export const CONTACT = 'ermelmicrobakery@gmail.com';
