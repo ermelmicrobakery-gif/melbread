@@ -150,7 +150,7 @@ async function connect(code) {
   setMb({ key: k }); ui.tab = 'home'; ui.sel = 'prod'; draft = {}; if (mb().map) loadBook(); return true;
 }
 const setEx = (day, ref, v) => { const E = structuredClone(mb().extra || {}), T0 = iso(Date.now()).slice(0, 10); Object.keys(E).forEach(k => { if (k < T0) delete E[k] }); (E[day] ||= {})[ref] = clamp(Math.round(v), 0, 999); setMb({ extra: E }) };
-const guess = name => /land/i.test(name) ? ['land', 850] : /emmer|spelt/i.test(name) && !/foc|piz|pin/i.test(name) ? ['emmer', 850] : /rug/i.test(name) && !/foc|piz|pin/i.test(name) ? ['rug', 800] : ['', ''];
+const guess = name => /land/i.test(name) ? ['land', 850] : /emmer|spelt/i.test(name) && !/foc|piz|pin/i.test(name) ? ['emmer', 850] : /rug/i.test(name) && !/foc|piz|pin/i.test(name) ? ['rug', 850] : ['', ''];
 const loaves = () => recs().filter(r => C.shapeOf(r) === 'loaf'), days = () => (book?.days || []).filter(d => d.date >= iso(Date.now()).slice(0, 10));
 const list1 = d => pieces(d, mb().map || {}, (mb().extra || {})[d.date]), dname = d => (d.events || []).map(e => e.name).filter(Boolean).join(', '), wd = (d, o) => new Date(d + 'T12:00').toLocaleDateString(locale(), o);
 function prodCard() {
